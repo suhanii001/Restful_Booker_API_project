@@ -1,0 +1,178 @@
+# Project Requirements
+
+## 1. Project Overview
+
+**Project name:** Restful Booker API Automation
+
+**Project objective:** Automate and validate core booking operations exposed by the Restful Booker practice API using pytest.
+
+**Application/API under test:** Restful Booker
+
+**Configured base URL:** https://restful-booker.herokuapp.com
+
+**Programming language:** Python
+
+**Tools and libraries used:**
+- pytest
+- Requests
+- Python JSON module
+- GitHub Actions
+
+## 2. Functional Requirements
+
+The project implements the following API functions:
+
+1. Generate an authentication token by sending valid username and password data to `POST /auth`.
+2. Retrieve booking IDs with `GET /booking`.
+3. Create a booking with `POST /booking`.
+4. Retrieve a selected booking with `GET /booking/{id}`.
+5. Update a booking completely with `PUT /booking/{id}`.
+6. Partially update a booking with `PATCH /booking/{id}`.
+7. Delete a booking with `DELETE /booking/{id}`.
+8. Check API availability with `GET /ping`.
+
+## 3. Test Scenarios
+
+### 3.1 Generate Authentication Token
+
+| Test scenario | Test case description | Request method | Expected status code | Expected result |
+|---|---|---|---|---|
+| Implemented - positive | Send the configured username and password to `/auth` | POST | 200 | Response is a JSON object containing a token |
+| Implemented - token fixture | Verify the session-scoped authentication fixture returns a token | N/A | N/A | A non-empty token is available for dependent fixtures and tests |
+
+**Negative scenarios:** No invalid credentials, missing credentials, or authentication failure test is implemented in the current code.
+
+### 3.2 Get Booking IDs
+
+| Test scenario | Test case description | Request method | Expected status code | Expected result |
+|---|---|---|---|---|
+| Implemented - positive | Request `/booking` using authentication headers | GET | 200 | Response is a list and the first `bookingid` is returned |
+
+**Negative scenarios:** No unauthorized request, empty booking list, or invalid response test is implemented in the current code.
+
+### 3.3 Create a Booking
+
+| Test scenario | Test case description | Request method | Expected status code | Expected result |
+|---|---|---|---|---|
+| Implemented - positive | Send JSON booking data to `/booking` | POST | 200 | Response contains a created `bookingid` |
+
+The generated create payload includes first name, last name, total price, deposit status, booking dates, and additional needs.
+
+**Negative scenarios:** No invalid payload, missing required fields, or unauthorized create test is implemented in the current code.
+
+### 3.4 Get Booking Details
+
+| Test scenario | Test case description | Request method | Expected status code | Expected result |
+|---|---|---|---|---|
+| Implemented - positive | Get `/booking/{id}` for the booking ID returned by the fixture | GET | 200 | Booking details are returned successfully |
+
+**Negative scenarios:** No nonexistent booking ID or unauthorized request test is implemented in the current code.
+
+### 3.5 Update Booking with PUT
+
+| Test scenario | Test case description | Request method | Expected status code | Expected result |
+|---|---|---|---|---|
+| Implemented - positive | Send the update JSON payload to `/booking/{id}` | PUT | 200 | Booking is updated and the API returns a successful response |
+
+The update payload includes first name, last name, total price, deposit status, booking dates, and additional needs.
+
+**Negative scenarios:** No missing fields, invalid booking ID, or unauthorized update test is implemented in the current code.
+
+### 3.6 Partially Update Booking with PATCH
+
+| Test scenario | Test case description | Request method | Expected status code | Expected result |
+|---|---|---|---|---|
+| Implemented - positive | Send partial first-name and last-name data to `/booking/{id}` | PATCH | 200 | Booking partial update succeeds |
+
+**Negative scenarios:** No invalid payload, nonexistent booking ID, or unauthorized patch test is implemented in the current code.
+
+### 3.7 Delete a Booking
+
+| Test scenario | Test case description | Request method | Expected status code | Expected result |
+|---|---|---|---|---|
+| Implemented - positive | Delete `/booking/{id}` using the session authentication cookie | DELETE | 201 | Booking is deleted successfully |
+
+**Negative scenarios:** No nonexistent booking ID or unauthorized delete test is implemented in the current code.
+
+### 3.8 Health Check
+
+| Test scenario | Test case description | Request method | Expected status code | Expected result |
+|---|---|---|---|---|
+| Implemented - positive | Send a request to `/ping` | GET | 201 | API health check succeeds |
+
+**Negative scenarios:** No API unavailable or server error test is implemented in the current code.
+
+### 3.9 Suggested Future Test Scenarios
+
+The following scenarios are recommendations only and are not implemented in the current project:
+
+- Invalid or missing authentication credentials
+- Missing or malformed booking fields
+- Booking ID that does not exist
+- Unauthorized PUT, PATCH, and DELETE requests
+- Empty booking result list
+- Health check failure or API unavailable response
+- Verification of updated field values after PUT and PATCH
+- Verification that deleted booking IDs cannot be retrieved
+- Test isolation and cleanup of data created during tests
+
+## 4. Technical Requirements
+
+**Python version:** Python 3.13 is used in the GitHub Actions workflow. A virtual environment is recommended for local development.
+
+**Pytest:** pytest collects and executes test modules named `test_*.py`.
+
+**Requests library:** requests is used to send HTTP requests.
+
+**Requests Session:** A module-level `requests.Session()` object is reused by the common HTTP utility functions.
+
+**Fixtures:**
+- `base_url`: session scope; reads the configured environment and base URL.
+- `auth_token`: session scope; obtains an authentication token.
+- `get_booking_id`: session scope; retrieves the first available booking ID.
+- `booking_id`: session scope; creates a booking and returns its ID.
+
+**JSON test data:** Python dictionaries are converted to JSON request bodies. Request payload modules are located under `req_res/request_body/`.
+
+**Common utility functions:** `common_utilities/framework_utilities.py` provides common headers and HTTP request wrappers for POST, GET, PUT, PATCH, and DELETE operations.
+
+**API headers:**
+- `Content-Type: application/json`
+- Authenticated requests include `Cookie: token=<token>`
+
+**Authentication:** The project sends username and password JSON to `/auth` and uses the returned token as a cookie for protected requests.
+
+**Environment configuration:** `config/urllinks.json` selects a configured environment and supplies the base URL.
+
+**Project folder structure:**
+
+```text
+Hotel_Booking_API_Automation/
+├── .github/workflows/tests.yml
+├── Hotel_Booking_Directory/
+│   ├── jsonpath_url.py
+│   └── test_booking.py
+├── common_utilities/
+│   └── framework_utilities.py
+├── config/
+│   └── urllinks.json
+├── req_res/request_body/
+│   ├── auth_body.py
+│   ├── create_body.py
+│   ├── partial_update.py
+│   └── update_body.py
+├── conftest.py
+├── pytest.ini
+├── requirements.txt
+├── requirement.txt
+└── README.md
+```
+
+## 5. Important Instructions
+
+- Execute tests from the project root directory.
+- Install dependencies with `pip install -r requirements.txt`.
+- Run the test suite with `pytest`.
+- Do not commit virtual environments, cache folders, generated reports, IDE files, or secret environment files.
+- Existing public Restful Booker credentials in the project are practice credentials for the public API.
+- Keep new test cases in the implemented-test section only after they are added to the code.
