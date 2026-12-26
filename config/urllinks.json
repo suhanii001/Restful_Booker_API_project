@@ -1,0 +1,11 @@
+{
+    "dev": {
+        "base_url": "https://api.practicesoftwaretesting.com"
+    },
+    "prod": {
+        "base_url": "https://restful-booker.herokuapp.com"
+    },
+   "environment": {
+        "env": "prod"
+   }
+}
